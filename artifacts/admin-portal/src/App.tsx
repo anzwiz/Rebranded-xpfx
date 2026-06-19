@@ -3,6 +3,7 @@ import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
 import {
   DesktopSidebar,
   MobileSidebar,
@@ -121,96 +122,98 @@ function Protected({ children }: { children: React.ReactNode }) {
 
 function Router() {
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Switch>
-        <Route path="/login" component={LoginPage} />
-        <Route path="/">
-          {() => (
-            <Protected>
-              <DashboardPage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/users">
-          {() => (
-            <Protected>
-              <UsersPage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/users/:userId">
-          {(params) => (
-            <Protected>
-              <UserDetailPage userId={params.userId} />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/gas-fee">
-          {() => (
-            <Protected>
-              <GasFeePage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/live-chat">
-          {() => (
-            <Protected>
-              <LiveChatPage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/mailbox">
-          {() => (
-            <Protected>
-              <MailboxPage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/billing">
-          {() => (
-            <Protected>
-              <BillingPage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/platform-settings">
-          {() => (
-            <Protected>
-              <PlatformSettingsPage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/assets">
-          {() => (
-            <Protected>
-              <AssetsPage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/trades">
-          {() => (
-            <Protected>
-              <TradesPage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/p2p-merchants">
-          {() => (
-            <Protected>
-              <P2PMerchantsPage />
-            </Protected>
-          )}
-        </Route>
-        <Route path="/notifications">
-          {() => (
-            <Protected>
-              <AdminNotificationsPage />
-            </Protected>
-          )}
-        </Route>
-        <Route component={NotFound} />
-      </Switch>
-    </Suspense>
+    <ChunkErrorBoundary>
+      <Suspense fallback={<PageLoader />}>
+        <Switch>
+          <Route path="/login" component={LoginPage} />
+          <Route path="/">
+            {() => (
+              <Protected>
+                <DashboardPage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/users">
+            {() => (
+              <Protected>
+                <UsersPage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/users/:userId">
+            {(params) => (
+              <Protected>
+                <UserDetailPage userId={params.userId} />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/gas-fee">
+            {() => (
+              <Protected>
+                <GasFeePage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/live-chat">
+            {() => (
+              <Protected>
+                <LiveChatPage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/mailbox">
+            {() => (
+              <Protected>
+                <MailboxPage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/billing">
+            {() => (
+              <Protected>
+                <BillingPage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/platform-settings">
+            {() => (
+              <Protected>
+                <PlatformSettingsPage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/assets">
+            {() => (
+              <Protected>
+                <AssetsPage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/trades">
+            {() => (
+              <Protected>
+                <TradesPage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/p2p-merchants">
+            {() => (
+              <Protected>
+                <P2PMerchantsPage />
+              </Protected>
+            )}
+          </Route>
+          <Route path="/notifications">
+            {() => (
+              <Protected>
+                <AdminNotificationsPage />
+              </Protected>
+            )}
+          </Route>
+          <Route component={NotFound} />
+        </Switch>
+      </Suspense>
+    </ChunkErrorBoundary>
   );
 }
 

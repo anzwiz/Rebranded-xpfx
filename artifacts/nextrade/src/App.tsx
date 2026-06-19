@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { LiveChatWidget } from "@/components/live-chat-widget";
 import { Shell } from "@/components/layout/Shell";
 import { PublicLayout } from "@/components/layout/PublicLayout";
+import { ChunkErrorBoundary } from "@/components/layout/ChunkErrorBoundary";
 import { AuthProvider, RequireAuth, RequireAdmin, useAuth } from "@/lib/auth";
 
 // Lazy-loaded page components — each becomes its own async chunk.
@@ -126,34 +127,36 @@ function ProtectedShell() {
   return (
     <RequireAuth>
       <Shell>
-        <Suspense fallback={<PageLoader />}>
-          <Switch>
-            <Route path="/" component={Dashboard} />
-            <Route path="/dashboard" component={Dashboard} />
-            <Route path="/wallets" component={Wallets} />
-            <Route path="/trades" component={Trades} />
-            <Route path="/p2p" component={P2PMarket} />
-            <Route path="/managers" component={Managers} />
-            <Route path="/messages" component={Messages} />
-            <Route path="/assets" component={Assets} />
-            <Route path="/support" component={Support} />
-            <Route path="/settings" component={Settings} />
-            <Route path="/kyc" component={Kyc} />
-            <Route path="/deposits" component={Deposits} />
-            <Route path="/withdrawals" component={Withdrawals} />
-            <Route path="/referrals" component={Referrals} />
-            <Route path="/banks" component={Banks} />
-            <Route path="/cards" component={Cards} />
-            <Route path="/promotions" component={Promotions} />
-            <Route path="/billing" component={Billing} />
-            <Route path="/admin">
-              <RequireAdmin>
-                <Admin />
-              </RequireAdmin>
-            </Route>
-            <Route component={NotFound} />
-          </Switch>
-        </Suspense>
+        <ChunkErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
+            <Switch>
+              <Route path="/" component={Dashboard} />
+              <Route path="/dashboard" component={Dashboard} />
+              <Route path="/wallets" component={Wallets} />
+              <Route path="/trades" component={Trades} />
+              <Route path="/p2p" component={P2PMarket} />
+              <Route path="/managers" component={Managers} />
+              <Route path="/messages" component={Messages} />
+              <Route path="/assets" component={Assets} />
+              <Route path="/support" component={Support} />
+              <Route path="/settings" component={Settings} />
+              <Route path="/kyc" component={Kyc} />
+              <Route path="/deposits" component={Deposits} />
+              <Route path="/withdrawals" component={Withdrawals} />
+              <Route path="/referrals" component={Referrals} />
+              <Route path="/banks" component={Banks} />
+              <Route path="/cards" component={Cards} />
+              <Route path="/promotions" component={Promotions} />
+              <Route path="/billing" component={Billing} />
+              <Route path="/admin">
+                <RequireAdmin>
+                  <Admin />
+                </RequireAdmin>
+              </Route>
+              <Route component={NotFound} />
+            </Switch>
+          </Suspense>
+        </ChunkErrorBoundary>
       </Shell>
     </RequireAuth>
   );
@@ -180,52 +183,54 @@ function PublicPage({ children }: { children: React.ReactNode }) {
 
 function AppRoutes() {
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Switch>
-        <Route path="/login" component={Login} />
-        <Route path="/signup" component={Signup} />
-        <Route path="/verify-otp" component={VerifyOtp} />
-        <Route path="/connect-wallet">
-          <RequireAuth>
-            <ConnectWallet />
-          </RequireAuth>
-        </Route>
+    <ChunkErrorBoundary>
+      <Suspense fallback={<PageLoader />}>
+        <Switch>
+          <Route path="/login" component={Login} />
+          <Route path="/signup" component={Signup} />
+          <Route path="/verify-otp" component={VerifyOtp} />
+          <Route path="/connect-wallet">
+            <RequireAuth>
+              <ConnectWallet />
+            </RequireAuth>
+          </Route>
 
-        <Route path="/markets">
-          <PublicPage>
-            <PublicMarkets />
-          </PublicPage>
-        </Route>
-        <Route path="/education">
-          <PublicPage>
-            <PublicEducation />
-          </PublicPage>
-        </Route>
-        <Route path="/calendar">
-          <PublicPage>
-            <PublicCalendar />
-          </PublicPage>
-        </Route>
-        <Route path="/about">
-          <PublicPage>
-            <PublicAbout />
-          </PublicPage>
-        </Route>
-        <Route path="/contact">
-          <PublicPage>
-            <PublicContact />
-          </PublicPage>
-        </Route>
-        <Route path="/legal">
-          <PublicPage>
-            <PublicLegal />
-          </PublicPage>
-        </Route>
+          <Route path="/markets">
+            <PublicPage>
+              <PublicMarkets />
+            </PublicPage>
+          </Route>
+          <Route path="/education">
+            <PublicPage>
+              <PublicEducation />
+            </PublicPage>
+          </Route>
+          <Route path="/calendar">
+            <PublicPage>
+              <PublicCalendar />
+            </PublicPage>
+          </Route>
+          <Route path="/about">
+            <PublicPage>
+              <PublicAbout />
+            </PublicPage>
+          </Route>
+          <Route path="/contact">
+            <PublicPage>
+              <PublicContact />
+            </PublicPage>
+          </Route>
+          <Route path="/legal">
+            <PublicPage>
+              <PublicLegal />
+            </PublicPage>
+          </Route>
 
-        <Route path="/" component={RootRoute} />
-        <Route component={ProtectedShell} />
-      </Switch>
-    </Suspense>
+          <Route path="/" component={RootRoute} />
+          <Route component={ProtectedShell} />
+        </Switch>
+      </Suspense>
+    </ChunkErrorBoundary>
   );
 }
 
