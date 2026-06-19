@@ -4,3 +4,4 @@
 - [Deployment layout](deployment-layout.md) — artifacts/ source is committed (not gitignored); dist/ is gitignored; build = pnpm install + pnpm --filter @workspace/api-server build; pre-built binary was in ZIP only.
 - [CORS multi-platform](cors-multi-platform.md) — app.ts reads ALLOWED_ORIGINS (full URLs) and REPLIT_DOMAINS (hostnames) for allowed origins; set ALLOWED_ORIGINS on Render/Railway/VPS.
 - [Artifact workflow ports](artifact-workflow-ports.md) — Replit artifact workflows cannot be reconfigured via configureWorkflow (PROHIBITED_ACTION); Replit assigns each artifact its own PORT env override (25849 for nextrade, 25580 for admin-portal); vite.config.ts must NOT crash when PORT=8080 is in shared env.
+- [Vite code-splitting](vite-code-splitting.md) — manualChunks alone can't shrink entry chunk when all pages are statically imported; must combine React.lazy()+Suspense for page routes with manualChunks for vendor grouping.

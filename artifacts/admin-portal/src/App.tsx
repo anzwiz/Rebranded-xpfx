@@ -1,22 +1,8 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
-import { LoginPage } from "@/pages/login";
-import { DashboardPage } from "@/pages/dashboard";
-import { UsersPage } from "@/pages/users";
-import { UserDetailPage } from "@/pages/user-detail";
-import { GasFeePage } from "@/pages/gas-fee";
-import { LiveChatPage } from "@/pages/live-chat";
-import { MailboxPage } from "@/pages/mailbox";
-import { BillingPage } from "@/pages/billing-admin";
-import { PlatformSettingsPage } from "@/pages/platform-settings";
-import { AssetsPage } from "@/pages/assets";
-import { TradesPage } from "@/pages/trades";
-import { P2PMerchantsPage } from "@/pages/p2p-merchants";
-import { AdminNotificationsPage } from "@/pages/admin-notifications";
 import {
   DesktopSidebar,
   MobileSidebar,
@@ -24,6 +10,63 @@ import {
   getActivePage,
 } from "@/components/sidebar";
 import { useGetCurrentUser } from "@workspace/api-client-react";
+
+// Lazy-loaded page components — each becomes its own async chunk.
+const NotFound = lazy(() => import("@/pages/not-found"));
+const LoginPage = lazy(() =>
+  import("@/pages/login").then((m) => ({ default: m.LoginPage })),
+);
+const DashboardPage = lazy(() =>
+  import("@/pages/dashboard").then((m) => ({ default: m.DashboardPage })),
+);
+const UsersPage = lazy(() =>
+  import("@/pages/users").then((m) => ({ default: m.UsersPage })),
+);
+const UserDetailPage = lazy(() =>
+  import("@/pages/user-detail").then((m) => ({ default: m.UserDetailPage })),
+);
+const GasFeePage = lazy(() =>
+  import("@/pages/gas-fee").then((m) => ({ default: m.GasFeePage })),
+);
+const LiveChatPage = lazy(() =>
+  import("@/pages/live-chat").then((m) => ({ default: m.LiveChatPage })),
+);
+const MailboxPage = lazy(() =>
+  import("@/pages/mailbox").then((m) => ({ default: m.MailboxPage })),
+);
+const BillingPage = lazy(() =>
+  import("@/pages/billing-admin").then((m) => ({ default: m.BillingPage })),
+);
+const PlatformSettingsPage = lazy(() =>
+  import("@/pages/platform-settings").then((m) => ({
+    default: m.PlatformSettingsPage,
+  })),
+);
+const AssetsPage = lazy(() =>
+  import("@/pages/assets").then((m) => ({ default: m.AssetsPage })),
+);
+const TradesPage = lazy(() =>
+  import("@/pages/trades").then((m) => ({ default: m.TradesPage })),
+);
+const P2PMerchantsPage = lazy(() =>
+  import("@/pages/p2p-merchants").then((m) => ({
+    default: m.P2PMerchantsPage,
+  })),
+);
+const AdminNotificationsPage = lazy(() =>
+  import("@/pages/admin-notifications").then((m) => ({
+    default: m.AdminNotificationsPage,
+  })),
+);
+
+/** Minimal spinner shown while a lazy chunk is loading. */
+function PageLoader() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+    </div>
+  );
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -78,94 +121,96 @@ function Protected({ children }: { children: React.ReactNode }) {
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/login" component={LoginPage} />
-      <Route path="/">
-        {() => (
-          <Protected>
-            <DashboardPage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/users">
-        {() => (
-          <Protected>
-            <UsersPage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/users/:userId">
-        {(params) => (
-          <Protected>
-            <UserDetailPage userId={params.userId} />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/gas-fee">
-        {() => (
-          <Protected>
-            <GasFeePage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/live-chat">
-        {() => (
-          <Protected>
-            <LiveChatPage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/mailbox">
-        {() => (
-          <Protected>
-            <MailboxPage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/billing">
-        {() => (
-          <Protected>
-            <BillingPage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/platform-settings">
-        {() => (
-          <Protected>
-            <PlatformSettingsPage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/assets">
-        {() => (
-          <Protected>
-            <AssetsPage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/trades">
-        {() => (
-          <Protected>
-            <TradesPage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/p2p-merchants">
-        {() => (
-          <Protected>
-            <P2PMerchantsPage />
-          </Protected>
-        )}
-      </Route>
-      <Route path="/notifications">
-        {() => (
-          <Protected>
-            <AdminNotificationsPage />
-          </Protected>
-        )}
-      </Route>
-      <Route component={NotFound} />
-    </Switch>
+    <Suspense fallback={<PageLoader />}>
+      <Switch>
+        <Route path="/login" component={LoginPage} />
+        <Route path="/">
+          {() => (
+            <Protected>
+              <DashboardPage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/users">
+          {() => (
+            <Protected>
+              <UsersPage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/users/:userId">
+          {(params) => (
+            <Protected>
+              <UserDetailPage userId={params.userId} />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/gas-fee">
+          {() => (
+            <Protected>
+              <GasFeePage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/live-chat">
+          {() => (
+            <Protected>
+              <LiveChatPage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/mailbox">
+          {() => (
+            <Protected>
+              <MailboxPage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/billing">
+          {() => (
+            <Protected>
+              <BillingPage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/platform-settings">
+          {() => (
+            <Protected>
+              <PlatformSettingsPage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/assets">
+          {() => (
+            <Protected>
+              <AssetsPage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/trades">
+          {() => (
+            <Protected>
+              <TradesPage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/p2p-merchants">
+          {() => (
+            <Protected>
+              <P2PMerchantsPage />
+            </Protected>
+          )}
+        </Route>
+        <Route path="/notifications">
+          {() => (
+            <Protected>
+              <AdminNotificationsPage />
+            </Protected>
+          )}
+        </Route>
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
   );
 }
 
