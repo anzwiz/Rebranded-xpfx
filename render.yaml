@@ -3,8 +3,9 @@ services:
     name: nextrade-api
     env: node
     buildCommand: |
-      npm install -g pnpm@9 &&
-      pnpm install &&
+      corepack enable &&
+      corepack prepare pnpm@10.26.1 --activate &&
+      pnpm install --frozen-lockfile &&
       pnpm --filter @workspace/api-server build
     startCommand: node artifacts/api-server/dist/index.mjs
     healthCheckPath: /api/healthz

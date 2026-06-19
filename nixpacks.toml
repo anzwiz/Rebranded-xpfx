@@ -3,8 +3,9 @@ nixPkgs = ["nodejs"]
 
 [phases.install]
 cmds = [
-  "npm install -g pnpm@9",
-  "pnpm install --no-frozen-lockfile"
+  "corepack enable",
+  "corepack prepare pnpm@10.26.1 --activate",
+  "pnpm install --frozen-lockfile"
 ]
 
 [phases.build]
