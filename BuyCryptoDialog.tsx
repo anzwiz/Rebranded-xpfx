@@ -5,7 +5,8 @@
  * crypto checkout. The dialog is gated on the user owning at least one
  * verified bank account, and walks the user through:
  *
-1 *   2. Enter a fiat amount (defaults to the bank's currency).
+ *   1. Choose a crypto asset (BTC / ETH / USDT / USDC / SOL).
+ *   2. Enter a fiat amount (defaults to the bank's currency).
  *   3. Choose a destination wallet — either a connected external wallet,
  *      a platform wallet (when its address is set), or a custom address
  *      typed in by the user.
